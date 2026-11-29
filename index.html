@@ -40,6 +40,12 @@
     .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, 28%); gap: 6px 24px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
     .case-defense { margin: 0; color: var(--active); font-weight: 650; }
     .case-response { margin: 4px 0 0; }
+    .home-intro { max-width: 780px; margin: 0 0 30px; }
+    .home-intro p { margin: 10px 0; }
+    .plane-defenses { list-style: disc; padding-left: 1.5em; margin: 12px 0 0; }
+    .plane-defenses li { padding-left: .2em; margin: 9px 0; }
+    .home-draw { border: 1px solid var(--line); border-radius: 5px; padding: 18px; margin: 14px 0 10px; }
+    .home-draw .category { display: block; margin-top: 12px; }
     .empty { color: var(--muted); padding: 8px 0; }
     :focus-visible { outline: 2px solid #1e6db4; outline-offset: 3px; }
     @media (max-width: 640px) {
@@ -55,14 +61,36 @@
   <header>
     <h1>Absurd Defenses</h1>
     <p class="subtitle">How statistics defends itself beyond right and wrong.</p>
-    <p>The result can be wrong. The method can still win the argument.</p>
   </header>
   <nav id="categories" class="categories" aria-label="Defense categories"></nav>
-  <div class="filters">
+  <section id="home" aria-labelledby="home-title">
+    <div class="home-intro">
+      <h2 id="home-title">The Fundamental Problem</h2>
+      <p>The fundamental problem is that statistics starts with mathematical operations rather than a concrete real-world target. Without a fixed real-world target, there is no clear criterion for failure. The defense can go in any direction. The goal becomes keeping the theory alive rather than solving a concrete real-world problem.</p>
+      <p>For example, when a plane fails to fly, we fix the plane. In statistics, the equivalent defenses would be:</p>
+      <ul class="plane-defenses">
+        <li>Change the assumptions of fluid dynamics without touching the plane.</li>
+        <li>Redefine what a plane is or what counts as flying, still without touching the plane.</li>
+        <li>Say that we never intended to build a plane in the first place and that another means of transportation will do, still without touching the plane.</li>
+      </ul>
+    </div>
+    <section aria-labelledby="home-random-title">
+      <div class="section">
+        <h2 id="home-random-title">Random Top 10</h2>
+        <button id="home-random" type="button">Draw another</button>
+      </div>
+      <div class="home-draw" aria-live="polite" aria-atomic="true">
+        <p id="home-defense" class="case-defense"></p>
+        <p id="home-response" class="case-response"></p>
+        <span id="home-category" class="category"></span>
+      </div>
+    </section>
+  </section>
+  <div id="browse-filters" class="filters" hidden>
     <input id="query" type="search" aria-label="Search defenses" placeholder="Search defenses">
     <button id="random" type="button">Random defense</button>
   </div>
-  <section aria-labelledby="view-title">
+  <section id="browse" aria-labelledby="view-title" hidden>
     <div class="section">
       <h2 id="view-title">Top 10</h2>
       <span id="count" aria-live="polite"></span>
@@ -87,7 +115,9 @@
   const random = document.getElementById('random');
   const categoryNote = document.getElementById('category-note');
   const categoryNoteText = document.getElementById('category-note-text');
-  let activeView = topLabel;
+  const homeLabel = 'Home';
+  let activeView = homeLabel;
+  let lastDraw = null;
 
   function element(tag, value, className) {
     const node = document.createElement(tag);
@@ -109,23 +139,40 @@
   }
 
   function inView(entry, view) {
-    return view === allLabel || (view === topLabel ? entry.index < topCount : entry.category === view);
+    return view === allLabel || (view === topLabel ? topIds.includes(entry.row.id) : entry.category === view);
   }
 
   function buildButton(view) {
     const button = element('button', view);
     button.type = 'button';
     button.dataset.category = view;
-    button.append(element('span', entries.filter(entry => inView(entry, view)).length));
+    if (view !== homeLabel) button.append(element('span', entries.filter(entry => inView(entry, view)).length));
     button.addEventListener('click', () => {
       activeView = view;
+      if (view === homeLabel && location.hash) history.replaceState(null, '', location.pathname + location.search);
       update();
     });
     nav.append(button);
     return button;
   }
 
+  function drawHomeDefense() {
+    const topDefenses = defenses.filter(defense => topIds.includes(defense.id));
+    const alternatives = topDefenses.filter(defense => defense.id !== lastDraw);
+    const pool = alternatives.length ? alternatives : topDefenses;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (!chosen) return;
+    lastDraw = chosen.id;
+    document.getElementById('home-defense').textContent = chosen.defense;
+    document.getElementById('home-response').textContent = chosen.response;
+    document.getElementById('home-category').textContent = chosen.category;
+  }
+
   function update() {
+    const isHome = activeView === homeLabel;
+    document.getElementById('home').hidden = !isHome;
+    document.getElementById('browse').hidden = isHome;
+    document.getElementById('browse-filters').hidden = isHome;
     const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let count = 0;
     const displayOrder = activeView === topLabel ? topEntries : entries;
@@ -159,25 +206,22 @@
     entry.row.scrollIntoView({ block: 'nearest' });
   }
 
-  const { defenses, commentary } = JSON.parse(document.getElementById('defense-data').textContent);
+  const { defenses, commentary = {}, topIds: suppliedTopIds, allIds: suppliedAllIds } = JSON.parse(document.getElementById('defense-data').textContent);
+  const knownIds = new Set(defenses.map(defense => defense.id));
+  const topIds = (suppliedTopIds || defenses.slice(0, topCount).map(defense => defense.id)).filter(id => knownIds.has(id));
+  const fallbackAllIds = ["correlation-not-causation", "not-meant-for-causality", "statistical-vs-practical-significance", "all-models-wrong", "every-model-simplifies", "statistical-vs-scientific-inference", "descriptive-not-explanatory", "never-expected-replication", "better-than-eyeballing", "hidden-confounder", "sampling-variation", "false-positives", "null-model", "distribution-blame", "standard-assumptions", "reference-probability-distribution", "estimator-consistency", "estimator-unbiased", "asymptotic-guarantee", "lln-clt-guarantee", "robust-to-assumption-violations", "blame-p-hacking", "p-value-misuse", "p-value-piece-of-evidence", "blame-researcher-degrees-of-freedom", "association-only", "small-but-real-effect", "noisy-data", "measurement-error", "data-context-dependent", "omitted-important-variables", "data-generating-distribution", "effect-heterogeneity", "world-complex", "model-misspecification", "researcher-error-method-fine", "incorrect-interpretation", "blame-lack-of-rigor", "only-an-approximation", "findings-still-informative", "not-in-isolation", "sensitivity-analysis", "more-sophisticated-methods", "some-value", "larger-sample-size", "robustness-multiple-models", "more-controls", "meta-analysis", "more-corrections", "assumptions-hold", "add-an-assumption", "effect-identifiable", "already-well-known", "only-responsible-for-theory", "standard-statistical-procedure", "method-widely-used", "used-successfully-for-decades", "extensive-literature", "issues-well-understood", "dont-understand-statistics", "oversimplifying-problem", "conflating-concepts", "attacking-straw-man", "not-all-statistics", "cherry-picking-examples", "read-more-literature", "criticism-not-new"];
+  const orderedIds = (suppliedAllIds || fallbackAllIds).filter(id => knownIds.has(id));
+  const allIds = [...new Set([...orderedIds, ...defenses.map(defense => defense.id)])];
   const categoryNotes = new Map(Object.entries(commentary));
   const categories = [...new Set([...categoryNotes.keys(), ...defenses.map(defense => defense.category)])];
-  const entries = defenses.map(buildEntry);
-  // Top 10 follows CSV rank; all other views group by category and comeback.
-  const topEntries = entries.slice();
-  const responseGroups = new Map();
-  for (const defense of defenses) {
-    const response = defense.response.toLowerCase().replace(/^it’s /, '');
-    const key = JSON.stringify([defense.category, response]);
-    if (!responseGroups.has(key)) responseGroups.set(key, responseGroups.size);
-  }
-  function groupRank(entry) {
-    const defense = defenses[entry.index];
-    return responseGroups.get(JSON.stringify([defense.category, defense.response.toLowerCase().replace(/^it’s /, '')]));
-  }
-  entries.sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || groupRank(a) - groupRank(b) || a.index - b.index);
+  const byId = new Map(defenses.map((defense, index) => [defense.id, buildEntry(defense, index)]));
+  const entries = allIds.map(id => byId.get(id));
+  // CSV begins with the ranked Top 10; allIds preserves the grouped list order.
+  const topEntries = topIds.map(id => byId.get(id));
   for (const entry of entries) list.append(entry.row);
-  const buttons = [topLabel, allLabel, ...categories].map(buildButton);
+  const buttons = [homeLabel, topLabel, allLabel, ...categories].map(buildButton);
+  document.getElementById('home-random').addEventListener('click', drawHomeDefense);
+  drawHomeDefense();
 
   search.addEventListener('input', update);
   random.addEventListener('click', () => {
