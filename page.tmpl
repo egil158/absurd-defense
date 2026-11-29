@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How statistics defends itself beyond right and wrong.">
+  <title>Absurd Defenses</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202630;
+      --muted: #5d6672;
+      --line: #e4e7eb;
+      --active: #173b64;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 1120px; margin: auto; padding: 40px 24px 42px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+    h1 { font: 700 clamp(2.2rem, 5vw, 3.3rem)/1.1 Georgia, serif; letter-spacing: -.045em; margin: 0 0 10px; }
+    header p { color: var(--muted); margin: 0; }
+    header .subtitle { color: var(--ink); font-size: 1.2rem; margin-bottom: 4px; }
+    .categories { display: flex; flex-wrap: wrap; gap: 7px; margin: 22px 0; }
+    button, input { font: inherit; color: inherit; background: #fff; }
+    button { font-size: .875rem; border: 1px solid #cdd3db; border-radius: 5px; padding: 7px 11px; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .6; }
+    button[aria-pressed="true"] { background: var(--active); border-color: var(--active); color: #fff; }
+    button[data-category] span { margin-left: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    button[aria-pressed="true"] span { color: #e3ebf4; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .filters input { flex: 1 1 230px; min-width: 0; padding: 8px 10px; border: 1px solid #c8ced6; border-radius: 4px; }
+    .section { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: 2px solid #23364a; }
+    .category-note { padding: 14px 16px; margin: 14px 0 4px; border-left: 3px solid var(--active); background: #f3f6fa; }
+    .category-note h3 { font-size: 1rem; margin: 0 0 5px; }
+    .category-note p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    h2 { font-size: 1.25rem; margin: 0; }
+    #count, .category { color: var(--muted); font-size: .875rem; }
+    ul { padding: 0; margin: 0; list-style: none; }
+    .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, 28%); gap: 6px 24px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
+    .case-defense { margin: 0; color: var(--active); font-weight: 650; }
+    .case-response { margin: 4px 0 0; }
+    .empty { color: var(--muted); padding: 8px 0; }
+    :focus-visible { outline: 2px solid #1e6db4; outline-offset: 3px; }
+    @media (max-width: 640px) {
+      main { padding: 26px 16px 32px; }
+      .entry { grid-template-columns: 1fr; }
+      .categories { gap: 5px; }
+      button { padding-inline: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Absurd Defenses</h1>
+    <p class="subtitle">How statistics defends itself beyond right and wrong.</p>
+    <p>The result can be wrong. The method can still win the argument.</p>
+  </header>
+  <nav id="categories" class="categories" aria-label="Defense categories"></nav>
+  <div class="filters">
+    <input id="query" type="search" aria-label="Search defenses" placeholder="Search defenses">
+    <button id="random" type="button">Random defense</button>
+  </div>
+  <section aria-labelledby="view-title">
+    <div class="section">
+      <h2 id="view-title">Top 10</h2>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <section id="category-note" class="category-note" aria-labelledby="category-note-title" hidden>
+      <h3 id="category-note-title">My Take</h3>
+      <p id="category-note-text"></p>
+    </section>
+    <ul id="list"></ul>
+    <p id="empty" class="empty" hidden>No matching defenses.</p>
+    <noscript><p>Enable JavaScript to browse the collection.</p></noscript>
+  </section>
+</main>
+<script id="defense-data" type="application/json">__DEFENSE_DATA__</script>
+<script>
+  const topCount = 10;
+  const topLabel = 'Top ' + topCount;
+  const allLabel = 'All defenses';
+  const nav = document.getElementById('categories');
+  const search = document.getElementById('query');
+  const list = document.getElementById('list');
+  const random = document.getElementById('random');
+  const categoryNote = document.getElementById('category-note');
+  const categoryNoteText = document.getElementById('category-note-text');
+  let activeView = topLabel;
+
+  function element(tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function buildEntry({ id, category, defense, response }, index) {
+    const row = element('li', '', 'entry');
+    row.id = id;
+    row.tabIndex = -1;
+    const exchange = document.createElement('div');
+    exchange.append(element('p', defense, 'case-defense'), element('p', response, 'case-response'));
+    row.append(exchange, element('span', category, 'category'));
+    list.append(row);
+    const searchable = [defense, response, category].join(' ').toLowerCase();
+    return { row, category, index, searchable };
+  }
+
+  function inView(entry, view) {
+    return view === allLabel || (view === topLabel ? entry.index < topCount : entry.category === view);
+  }
+
+  function buildButton(view) {
+    const button = element('button', view);
+    button.type = 'button';
+    button.dataset.category = view;
+    button.append(element('span', entries.filter(entry => inView(entry, view)).length));
+    button.addEventListener('click', () => {
+      activeView = view;
+      update();
+    });
+    nav.append(button);
+    return button;
+  }
+
+  function update() {
+    const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let count = 0;
+    const displayOrder = activeView === topLabel ? topEntries : entries;
+    for (const entry of displayOrder) list.append(entry.row);
+    for (const entry of entries) {
+      const matches = inView(entry, activeView) && terms.every(term => entry.searchable.includes(term));
+      entry.row.hidden = !matches;
+      if (matches) count += 1;
+    }
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === activeView));
+    }
+    document.getElementById('view-title').textContent = activeView;
+    document.getElementById('count').textContent = count + (count === 1 ? ' defense' : ' defenses');
+    document.getElementById('empty').hidden = count !== 0;
+    const note = activeView === topLabel || activeView === allLabel ? '' : categoryNotes.get(activeView);
+    categoryNoteText.textContent = note || '';
+    categoryNote.hidden = !note;
+    random.disabled = count === 0;
+  }
+
+  function openLinkedDefense(focus = false) {
+    const entry = entries.find(item => '#' + item.row.id === location.hash);
+    if (!entry) return;
+    if (entry.row.hidden) {
+      if (!inView(entry, activeView)) activeView = entry.category;
+      search.value = '';
+      update();
+    }
+    if (focus) entry.row.focus({ preventScroll: true });
+    entry.row.scrollIntoView({ block: 'nearest' });
+  }
+
+  const { defenses, commentary } = JSON.parse(document.getElementById('defense-data').textContent);
+  const categoryNotes = new Map(Object.entries(commentary));
+  const categories = [...new Set([...categoryNotes.keys(), ...defenses.map(defense => defense.category)])];
+  const entries = defenses.map(buildEntry);
+  // Top 10 follows CSV rank; all other views group by category and comeback.
+  const topEntries = entries.slice();
+  const responseGroups = new Map();
+  for (const defense of defenses) {
+    const response = defense.response.toLowerCase().replace(/^it’s /, '');
+    const key = JSON.stringify([defense.category, response]);
+    if (!responseGroups.has(key)) responseGroups.set(key, responseGroups.size);
+  }
+  function groupRank(entry) {
+    const defense = defenses[entry.index];
+    return responseGroups.get(JSON.stringify([defense.category, defense.response.toLowerCase().replace(/^it’s /, '')]));
+  }
+  entries.sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || groupRank(a) - groupRank(b) || a.index - b.index);
+  for (const entry of entries) list.append(entry.row);
+  const buttons = [topLabel, allLabel, ...categories].map(buildButton);
+
+  search.addEventListener('input', update);
+  random.addEventListener('click', () => {
+    const shown = entries.filter(entry => !entry.row.hidden);
+    const alternatives = shown.filter(entry => '#' + entry.row.id !== location.hash);
+    const pool = alternatives.length ? alternatives : shown;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    history.replaceState(null, '', '#' + chosen.row.id);
+    openLinkedDefense(true);
+  });
+  window.addEventListener('hashchange', () => openLinkedDefense());
+  update();
+  openLinkedDefense();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+id,category,defense,response
+all-models-wrong,Change the Claim,"All models are wrong, but some are useful.","The plane won’t fly? Well, it’s not really a plane. We can use it as some other kind of vehicle."
+assumptions-hold,Invoke Assumptions,"The assumptions were never true, so of course it failed.",The code didn’t change.
+hidden-confounder,Blame the Data or Model,There must have been a confounder.,It’s not in the code.
+add-an-assumption,Invoke Assumptions,"Regression doesn’t give us cause and effect, so let’s just add some assumptions.",Same code. Same regression. Same result.
+association-only,Change the Claim,We only claimed an association.,"That association exists only in data space, with infinitely many degrees of freedom."
+statistical-vs-scientific-inference,Change the Claim,Statistical inference and scientific inference are different things.,"The plane won’t fly? Well, it’s not really a plane. We can use it as some other kind of vehicle."
+effect-identifiable,Invoke Assumptions,"Under the right assumptions, the effect is identifiable.",Same code. Same calculation. Now it has a different name.
+data-context-dependent,Blame the Data or Model,It only works in the right context.,Blame the data for the failure. Same data. Same code.
+only-an-approximation,Change the Claim,"The model is an approximation, not a claim about reality.",The target is wrong.
+sampling-variation,Appeal to Theory,That’s just sampling error.,It’s not in the code.
+some-value,Change the Claim,It still has value in some situations.,The target was wrong to begin with. There might be more wrong results than right ones.
+asymptotic-guarantee,Appeal to Theory,The estimator is asymptotically normal.,It’s not in the code.
+only-responsible-for-theory,Change the Claim,We’re only responsible for the theory.,Statistics isn’t pure math. It’s supposed to work in the real world.
+never-expected-replication,Change the Claim,We never expected it to replicate.,"The plane won’t fly? Well, it’s not really a plane. We can use it as some other kind of vehicle."
+already-well-known,Change the Claim,This is a well-known problem.,"So why hasn’t it been fixed, and why is it still being used?"
+data-generating-distribution,Blame the Data or Model,The data came from a different distribution.,Blame the data for the failure. Same data. Same code.
+reference-probability-distribution,Appeal to Theory,The statistic follows a known probability distribution.,It’s not in the code.
+standard-assumptions,Invoke Assumptions,"Just assume exchangeability, positivity, consistency, no interference, no measurement error, and a correctly specified model.",It’s not in the code.
+distribution-blame,Invoke Assumptions,The problem is the assumed probability distribution.,It’s not in the code.
+effect-heterogeneity,Blame the Data or Model,There’s too much heterogeneity.,Blame the data for the failure. Same data. Same code.
+estimator-consistency,Appeal to Theory,The estimator is consistent.,It’s not in the code.
+null-model,Appeal to Theory,The null hypothesis is always false in the real world.,Not in the code.
+false-positives,Appeal to Theory,Those were just false positives.,It’s not in the code.
+model-misspecification,Blame the Data or Model,The model was misspecified.,Blame the model for the failure. Same data. Same code.
+researcher-error-method-fine,Blame the Researcher,The researchers got it wrong by misusing a sound method.,The target was wrong to begin with.
+blame-p-hacking,Blame the Researcher,They p-hacked the result.,Geometry in data space has infinitely many degrees of freedom.
+blame-researcher-degrees-of-freedom,Blame the Researcher,The researchers had too many degrees of freedom.,Geometry in data space has infinitely many degrees of freedom.
+blame-lack-of-rigor,Blame the Researcher,The researchers weren’t rigorous enough.,The target was wrong to begin with.
+not-meant-for-causality,Change the Claim,It’s not meant to establish causality.,"The very concept being denied is the one being smuggled in, so what it actually is is never stated."
+correlation-not-causation,Change the Claim,Correlation isn’t causation.,"The very concept being denied is the one being smuggled in, so what it actually is is never stated."
+statistical-vs-practical-significance,Change the Claim,Statistical significance doesn’t imply practical significance.,"The very concept being denied is the one being smuggled in, so what it actually is is never stated."
+estimator-unbiased,Appeal to Theory,The estimator is unbiased.,Not in the code.
+more-corrections,Fix Statistics with More Statistics,We need more statistical corrections.,A method that gives the wrong results can’t be fixed by adjusting the results afterward.
+more-controls,Fix Statistics with More Statistics,We need to control for more variables.,No variables were controlled. Just another coefficient in the model. Same wrong target.
+meta-analysis,Fix Statistics with More Statistics,We need a meta-analysis.,Let’s combine a bunch of studies that didn’t even have the right target.
+more-sophisticated-methods,Fix Statistics with More Statistics,We need more sophisticated statistical methods.,The current target hasn’t even been figured out.
+noisy-data,Blame the Data or Model,The data were too noisy.,Blame the data for the failure. Same data. Same code.
+larger-sample-size,Blame the Data or Model,We just need a larger sample size.,More data won’t fix the wrong target.
+sensitivity-analysis,Fix Statistics with More Statistics,We need a sensitivity analysis.,The target is still wrong.
+robustness-multiple-models,Fix Statistics with More Statistics,We need to run multiple models to make sure the results are robust.,More models. Same wrong target.
+incorrect-interpretation,Blame the Researcher,They interpreted the results incorrectly.,The target was wrong to begin with.
+better-than-eyeballing,Change the Claim,"It’s not perfect, but it’s better than eyeballing.","The plane won’t fly, but at least it’s better than walking."
+robust-to-assumption-violations,Invoke Assumptions,The method is robust to violations of the assumptions.,"The assumptions aren’t even in the code, let alone robustness to their violations."
+p-value-misuse,Blame the Researcher,"The problem isn’t the p-value, it’s the misuse of the p-value.",Geometry in data space has infinitely many degrees of freedom.
+p-value-piece-of-evidence,Change the Claim,A p-value is not meant to be the whole story; it’s one piece of evidence.,Geometry in data space has infinitely many degrees of freedom.
+small-but-real-effect,Change the Claim,The effect is small but real.,"It’s a geometric quantity, not even an effect."
