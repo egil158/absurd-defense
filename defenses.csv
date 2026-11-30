@@ -6,7 +6,7 @@ add-an-assumption,Invoke Assumptions,"Regression doesn’t give us cause and eff
 effect-identifiable,Invoke Assumptions,"Under the right assumptions, the effect is identifiable.",Same code. Same calculation. Now it has a different name.
 only-an-approximation,Change the Claim,"The model is an approximation, not a claim about reality.",The target was wrong to begin with.
 incorrect-interpretation,Blame the Researcher,They interpreted the results incorrectly.,The target was wrong to begin with.
-blame-p-hacking,Blame the Researcher,They p-hacked the result.,Geometry in data space has infinitely many degrees of freedom.
+blame-p-hacking,Blame the Researcher,They p-hacked the result.,Geometry in data space has infinite degrees of freedom.
 estimator-consistency,Appeal to Theory,The estimator is consistent.,It’s not in the code.
 correlation-not-causation,Change the Claim,Correlation isn’t causation.,"The very concept being denied is the one being smuggled in, so what it actually is is never stated."
 sampling-variation,Appeal to Theory,That’s just sampling error.,Not in the code.
@@ -28,10 +28,10 @@ estimator-unbiased,Appeal to Theory,The estimator is unbiased.,Not in the code.
 asymptotic-guarantee,Appeal to Theory,The estimator is asymptotically normal.,Not in the code.
 lln-clt-guarantee,Appeal to Theory,Law of large numbers / CLT guarantees it.,Not in the code.
 robust-to-assumption-violations,Invoke Assumptions,The method is robust to violations of the assumptions.,"The assumptions aren’t even in the code, let alone robustness to their violations."
-p-value-misuse,Blame the Researcher,"The problem isn’t the p-value, it’s the misuse of the p-value.",Geometry in data space has infinitely many degrees of freedom.
-p-value-piece-of-evidence,Change the Claim,A p-value is not meant to be the whole story; it’s one piece of evidence.,Geometry in data space has infinitely many degrees of freedom.
-blame-researcher-degrees-of-freedom,Blame the Researcher,The researchers had too many degrees of freedom.,Geometry in data space has infinitely many degrees of freedom.
-association-only,Change the Claim,We only claimed an association.,"That association exists only in data space, with infinitely many degrees of freedom."
+p-value-misuse,Blame the Researcher,"The problem isn’t the p-value, it’s the misuse of the p-value.",Geometry in data space has infinite degrees of freedom.
+p-value-piece-of-evidence,Change the Claim,A p-value is not meant to be the whole story; it’s one piece of evidence.,Geometry in data space has infinite degrees of freedom.
+blame-researcher-degrees-of-freedom,Blame the Researcher,The researchers had too many degrees of freedom.,Geometry in data space has infinite degrees of freedom.
+association-only,Change the Claim,We only claimed an association.,"That association exists only in data space, with infinite degrees of freedom."
 small-but-real-effect,Change the Claim,The effect is small but real.,"It’s a geometric quantity, not even an effect."
 noisy-data,Blame the Data or Model,The data were too noisy.,Blame the data for the failure. Same data. Same code.
 measurement-error,Blame the Data or Model,There was too much measurement error.,Blame the data for the failure. Same data. Same code.
@@ -69,3 +69,4 @@ read-more-literature,Deflect the Criticism,You need to read more of the statisti
 criticism-not-new,Deflect the Criticism,This criticism is not new.,The plane still won’t fly.
 criticism-too-vague,Deflect the Criticism,Your approach is too vague.,"The plane still won’t fly. Statistics itself is notation-heavy but vague about its real-world target. That’s precisely why it fails."
 criticism-lacks-rigor,Deflect the Criticism,Your approach lacks mathematical rigor.,The plane still won’t fly. Statistics itself is notation-heavy but vague about its real-world target. That’s precisely why it fails.
+model-too-flexible,Blame the Data or Model,The model was too flexible and had too many degrees of freedom.,Geometry in data space has infinite degrees of freedom.
