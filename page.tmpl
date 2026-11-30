@@ -86,10 +86,10 @@
       </div>
     </section>
   </section>
-  <div id="browse-filters" class="filters" hidden>
+  <form id="browse-filters" class="filters" role="search" hidden>
     <input id="query" type="search" aria-label="Search defenses" placeholder="Search defenses">
-    <button id="random" type="button">Random defense</button>
-  </div>
+    <button type="submit">Search</button>
+  </form>
   <section id="browse" aria-labelledby="view-title" hidden>
     <div class="section">
       <h2 id="view-title">Top 10</h2>
@@ -112,7 +112,7 @@
   const nav = document.getElementById('categories');
   const search = document.getElementById('query');
   const list = document.getElementById('list');
-  const random = document.getElementById('random');
+  const searchForm = document.getElementById('browse-filters');
   const categoryNote = document.getElementById('category-note');
   const categoryNoteText = document.getElementById('category-note-text');
   const homeLabel = 'Home';
@@ -126,6 +126,37 @@
     return node;
   }
 
+  // Normalize punctuation and allow small spelling differences without external libraries.
+  function normalizeSearch(value) {
+    return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+      .replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+
+  function editDistance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) =>
+      Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1,
+          d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) {
+          d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+        }
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  function matchesTerm(entry, term) {
+    if (entry.searchable.includes(term)) return true;
+    if (term.length < 4) return false;
+    const tolerance = term.length < 6 ? 1 : 2;
+    return entry.words.some(word => word.length >= 4 &&
+      Math.abs(word.length - term.length) <= tolerance &&
+      (tolerance < 2 || term.length >= 8 || word[0] === term[0]) &&
+      editDistance(term, word) <= tolerance);
+  }
+
   function buildEntry({ id, category, defense, response }, index) {
     const row = element('li', '', 'entry');
     row.id = id;
@@ -134,8 +165,9 @@
     exchange.append(element('p', defense, 'case-defense'), element('p', response, 'case-response'));
     row.append(exchange, element('span', category, 'category'));
     list.append(row);
-    const searchable = [defense, response, category].join(' ').toLowerCase();
-    return { row, category, index, searchable };
+    const searchable = normalizeSearch([defense, response, category].join(' '));
+    const words = [...new Set(searchable.split(/\s+/).filter(Boolean))];
+    return { row, category, index, searchable, words };
   }
 
   function inView(entry, view) {
@@ -149,6 +181,7 @@
     if (view !== homeLabel) button.append(element('span', entries.filter(entry => inView(entry, view)).length));
     button.addEventListener('click', () => {
       activeView = view;
+      search.value = '';
       if (view === homeLabel && location.hash) history.replaceState(null, '', location.pathname + location.search);
       update();
     });
@@ -173,25 +206,27 @@
     document.getElementById('home').hidden = !isHome;
     document.getElementById('browse').hidden = isHome;
     document.getElementById('browse-filters').hidden = isHome;
-    const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const terms = normalizeSearch(search.value).split(/\s+/).filter(Boolean);
+    const isSearching = !isHome && terms.length > 0;
     let count = 0;
-    const displayOrder = activeView === topLabel ? topEntries : entries;
+    const displayOrder = !isSearching && activeView === topLabel ? topEntries : entries;
     for (const entry of displayOrder) list.append(entry.row);
     for (const entry of entries) {
-      const matches = inView(entry, activeView) && terms.every(term => entry.searchable.includes(term));
+      const matches = isSearching
+        ? terms.every(term => matchesTerm(entry, term))
+        : inView(entry, activeView);
       entry.row.hidden = !matches;
       if (matches) count += 1;
     }
     for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(button.dataset.category === activeView));
+      button.setAttribute('aria-pressed', String(!isSearching && button.dataset.category === activeView));
     }
-    document.getElementById('view-title').textContent = activeView;
+    document.getElementById('view-title').textContent = isSearching ? 'Search results' : activeView;
     document.getElementById('count').textContent = count + (count === 1 ? ' defense' : ' defenses');
     document.getElementById('empty').hidden = count !== 0;
-    const note = activeView === topLabel || activeView === allLabel ? '' : categoryNotes.get(activeView);
+    const note = isSearching || activeView === topLabel || activeView === allLabel ? '' : categoryNotes.get(activeView);
     categoryNoteText.textContent = note || '';
     categoryNote.hidden = !note;
-    random.disabled = count === 0;
   }
 
   function openLinkedDefense(focus = false) {
@@ -224,13 +259,9 @@
   drawHomeDefense();
 
   search.addEventListener('input', update);
-  random.addEventListener('click', () => {
-    const shown = entries.filter(entry => !entry.row.hidden);
-    const alternatives = shown.filter(entry => '#' + entry.row.id !== location.hash);
-    const pool = alternatives.length ? alternatives : shown;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    history.replaceState(null, '', '#' + chosen.row.id);
-    openLinkedDefense(true);
+  searchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    update();
   });
   window.addEventListener('hashchange', () => openLinkedDefense());
   update();
