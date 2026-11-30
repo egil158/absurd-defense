@@ -58,6 +58,7 @@ method-widely-used,Appeal to Practice,The method is still widely used.,The plane
 used-successfully-for-decades,Appeal to Practice,The method has been used successfully for decades.,The plane still won’t fly.
 extensive-literature,Appeal to Practice,There is an extensive literature on this.,The plane still won’t fly.
 issues-well-understood,Appeal to Practice,These issues are already well understood by statisticians.,The plane still won’t fly.
+engage-more-statistical-literature,Appeal to Practice,You need to engage more with the statistical literature.,The plane still won’t fly.
 dont-understand-statistics,Deflect the Criticism,You don’t understand statistics.,The plane still won’t fly.
 oversimplifying-problem,Deflect the Criticism,You’re oversimplifying the problem.,The plane still won’t fly.
 conflating-concepts,Deflect the Criticism,You’re conflating different concepts.,The plane still won’t fly.
@@ -66,3 +67,5 @@ not-all-statistics,Deflect the Criticism,Not all statistics is like that.,The pl
 cherry-picking-examples,Deflect the Criticism,You're cherry-picking bad examples.,The plane still won’t fly.
 read-more-literature,Deflect the Criticism,You need to read more of the statistical literature.,The plane still won’t fly.
 criticism-not-new,Deflect the Criticism,This criticism is not new.,The plane still won’t fly.
+criticism-too-vague,Deflect the Criticism,Your approach is too vague.,"The plane still won’t fly. Statistics itself is notation-heavy but vague about its real-world target. That’s precisely why it fails."
+criticism-lacks-rigor,Deflect the Criticism,Your approach lacks mathematical rigor.,The plane still won’t fly. Statistics itself is notation-heavy but vague about its real-world target. That’s precisely why it fails.
